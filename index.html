@@ -2,11 +2,11 @@
 <!--
 RX-PROGRESS v1
 Proje: Hava Durumu Stüdyosu
-Klasor: hava-studyo | Tur: Tarayıcıda çalışan HTML/CSS/JS programı (Chrome veya Edge) | Surum: 1.14.0
-Tamamlanan: Aşama 1: Kontrol paneli, 10 kanvas, süre ve fade, arka plan, ikon videoları, 1080p MP4 (v1.0.0, 2026-12-25); Aşama 2: Tek şehir (günlük tahmin) şablonu (v1.1.0, 2026-12-25); Aşama 3: 13 kanvas (3 şehir + 10 bölge) ve Open-Meteo otomatik veri (v1.2.0, 2026-12-25); Aşama 4: Zazaki ve Kurmancî, tek komutla iki video (v1.3.0, 2026-12-25); Aşama 5: Metinleri Excel dışa/içe aktarma, dil seçimi önizleme altında (v1.4.0, 2026-12-25); Aşama 6: Kullanıcının verdiği kanvas sırası, "Yurt Dışı" yerine "Ortadoğu" (v1.5.0, 2026-12-25); Aşama 7: Fotoğrafların Windows'ta çift tıklamayla yüklenmesi (v1.6.0, 2026-12-25); Düzeltme: Fotoğraflar programa gömülü, her kanvas kendi görselini gösteriyor (v1.6.1, 2026-12-25); Ek: Kullanıcının 11 hareketli WebP ikonu eklendi ve hava durumlarıyla eşleştirildi (v1.7.0, 2026-12-25); Ek: Excel'deki bölge ve şehir adları varsayılan yapıldı (v1.9.1, 2026-12-28); Ek: Excel'de iki dilli Şehirler sayfası (v1.10.0, 2026-12-28); Ek: Kanvas ayarları sağ panele taşındı (v1.11.0, 2026-12-28); Ek: Panellerde akordion bölümler (v1.12.0, 2026-12-28); Ek: Tek panel, sürükle bırak sıralama, kart üstü düğmeler (v1.13.0, 2026-12-28); Ek: KZ / K / Z indirme düğmeleri (v1.14.0, 2026-12-28)
+Klasor: hava-studyo | Tur: Tarayıcıda çalışan HTML/CSS/JS programı (Chrome veya Edge) | Surum: 1.15.0
+Tamamlanan: Aşama 1: Kontrol paneli, 10 kanvas, süre ve fade, arka plan, ikon videoları, 1080p MP4 (v1.0.0, 2026-12-25); Aşama 2: Tek şehir (günlük tahmin) şablonu (v1.1.0, 2026-12-25); Aşama 3: 13 kanvas (3 şehir + 10 bölge) ve Open-Meteo otomatik veri (v1.2.0, 2026-12-25); Aşama 4: Zazaki ve Kurmancî, tek komutla iki video (v1.3.0, 2026-12-25); Aşama 5: Metinleri Excel dışa/içe aktarma, dil seçimi önizleme altında (v1.4.0, 2026-12-25); Aşama 6: Kullanıcının verdiği kanvas sırası, "Yurt Dışı" yerine "Ortadoğu" (v1.5.0, 2026-12-25); Aşama 7: Fotoğrafların Windows'ta çift tıklamayla yüklenmesi (v1.6.0, 2026-12-25); Düzeltme: Fotoğraflar programa gömülü, her kanvas kendi görselini gösteriyor (v1.6.1, 2026-12-25); Ek: Kullanıcının 11 hareketli WebP ikonu eklendi ve hava durumlarıyla eşleştirildi (v1.7.0, 2026-12-25); Ek: Excel'deki bölge ve şehir adları varsayılan yapıldı (v1.9.1, 2026-12-28); Ek: Excel'de iki dilli Şehirler sayfası (v1.10.0, 2026-12-28); Ek: Kanvas ayarları sağ panele taşındı (v1.11.0, 2026-12-28); Ek: Panellerde akordion bölümler (v1.12.0, 2026-12-28); Ek: Tek panel, sürükle bırak sıralama, kart üstü düğmeler (v1.13.0, 2026-12-28); Ek: KZ / K / Z indirme düğmeleri (v1.14.0, 2026-12-28); Ek: Gömülü medya ayrı dosyalara bölündü (v1.15.0, 2026-12-28)
 Siradaki: Aşama 8: Diğer ayrıntılar (kullanıcı yazacak)
 Kalan: yok
-Kararlar: Kanvas süresi giriş ve çıkış animasyonunu kapsar (varsayılan 9 sn). Fade 0,8 sn, süreye eklenmez.; images/ dosyaları ada göre sırayla kanvaslara atanır. icons/ dosya adı hava durumunu belirler.; index.html doğrudan açılınca klasör okunamaz; fotoğraflar js/klasor.js üzerinden gelir.; v1.6.1: Kullanıcının 13 fotoğrafı images/ ve js/klasor.js içinde hazır gelir. Başka fotoğraf için "Proje klasörünü s
+Kararlar: Kanvas süresi giriş ve çıkış animasyonunu kapsar (varsayılan 9 sn). Fade 0,8 sn, süreye eklenmez.; images/ dosyaları ada göre sırayla kanvaslara atanır. icons/ dosya adı hava durumunu belirler.; index.html doğrudan açılınca klasör okunamaz; fotoğraflar js/gomulu/ üzerinden gelir.; v1.6.1: Kullanıcının 13 fotoğrafı images/ ve js/gomulu/ içinde hazır gelir. Başka fotoğraf için "Proje klasörünü seç" 
 Devam: ZIP veya bu dosyayi yukle ve "devam et" yaz. Ayrinti: PROJE-DURUMU.md
 /RX-PROGRESS
 -->
@@ -20,7 +20,7 @@ Devam: ZIP veya bu dosyayi yukle ve "devam et" yaz. Ayrinti: PROJE-DURUMU.md
 <body>
 
 <aside id="panel">
-  <h1>Hava Durumu Stüdyosu <small>v1.14.0</small></h1>
+  <h1>Hava Durumu Stüdyosu <small>v1.15.0</small></h1>
 
   <details class="acc" name="sol">
     <summary><h2>Hava verisi (Open-Meteo)</h2></summary>
@@ -141,9 +141,34 @@ Devam: ZIP veya bu dosyayi yukle ve "devam et" yaz. Ayrinti: PROJE-DURUMU.md
 <script src="vendor/mp4-muxer.js"></script>
 <script src="vendor/exceljs.min.js"></script>
 <script src="js/varsayilan-arkaplan.js"></script>
-<!-- Gömülü fotoğraf, ikon, jenerik ve müzik -->
-<script src="js/klasor.js"></script>
-<script src="js/medya.js"></script>
+<!-- Gömülü fotoğraf, ikon, jenerik ve müzik: her dosya ayrı -->
+<script src="js/gomulu/foto-01-marmara.js"></script>
+<script src="js/gomulu/foto-02-ic-anadolu.js"></script>
+<script src="js/gomulu/foto-03-dogu-1.js"></script>
+<script src="js/gomulu/foto-04-dogu-2.js"></script>
+<script src="js/gomulu/foto-05-guneydogu-1.js"></script>
+<script src="js/gomulu/foto-06-guneydogu-2.js"></script>
+<script src="js/gomulu/foto-07-akdeniz.js"></script>
+<script src="js/gomulu/foto-08-ege.js"></script>
+<script src="js/gomulu/foto-09-karadeniz.js"></script>
+<script src="js/gomulu/foto-10-istanbul.js"></script>
+<script src="js/gomulu/foto-11-ankara.js"></script>
+<script src="js/gomulu/foto-12-diyarbakir.js"></script>
+<script src="js/gomulu/foto-13-ortadogu.js"></script>
+<script src="js/gomulu/ikon-az-bulutlu.js"></script>
+<script src="js/gomulu/ikon-bulutlu.js"></script>
+<script src="js/gomulu/ikon-gok-gurultulu.js"></script>
+<script src="js/gomulu/ikon-gunesli.js"></script>
+<script src="js/gomulu/ikon-karla-karisik.js"></script>
+<script src="js/gomulu/ikon-karli.js"></script>
+<script src="js/gomulu/ikon-parcali-bulutlu.js"></script>
+<script src="js/gomulu/ikon-ruzgarli.js"></script>
+<script src="js/gomulu/ikon-saganak.js"></script>
+<script src="js/gomulu/ikon-sisli.js"></script>
+<script src="js/gomulu/ikon-yagmurlu.js"></script>
+<script src="js/gomulu/medya-z.js"></script>
+<script src="js/gomulu/medya-k.js"></script>
+<script src="js/gomulu/medya-m.js"></script>
 <script src="js/sehirler.js"></script>
 <script src="js/diller.js"></script>
 <script src="js/excel.js"></script>

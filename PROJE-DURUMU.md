@@ -3,7 +3,7 @@
 - **Proje:** Hava Durumu Stüdyosu
 - **Klasör (slug):** hava-studyo
 - **Tür:** Tarayıcıda çalışan HTML/CSS/JS programı (Chrome veya Edge)
-- **Güncel sürüm:** 1.14.0
+- **Güncel sürüm:** 1.15.0
 - **Ana dosya:** index.html
 
 ## Amaç
@@ -12,9 +12,9 @@ Hava durumu kartlarını ayrı kanvaslarda hazırlayıp fade geçişli 1920x1080
 ## Kararlar ve varsayımlar
 - Kanvas süresi giriş ve çıkış animasyonunu kapsar (varsayılan 9 sn). Fade 0,8 sn, süreye eklenmez.
 - images/ dosyaları ada göre sırayla kanvaslara atanır. icons/ dosya adı hava durumunu belirler.
-- index.html doğrudan açılınca klasör okunamaz; fotoğraflar js/klasor.js üzerinden gelir.
-- v1.6.1: Kullanıcının 13 fotoğrafı images/ ve js/klasor.js içinde hazır gelir. Başka fotoğraf için "Proje klasörünü seç" kullanılır.
-- v1.10.2: BASLAT.bat ve hazirla.ps1 kaldırıldı; program index.html ile açılır, medya js/klasor.js ve js/medya.js içinde gömülü.
+- index.html doğrudan açılınca klasör okunamaz; fotoğraflar js/gomulu/ üzerinden gelir.
+- v1.6.1: Kullanıcının 13 fotoğrafı images/ ve js/gomulu/ içinde hazır gelir. Başka fotoğraf için "Proje klasörünü seç" kullanılır.
+- v1.10.2: BASLAT.bat ve hazirla.ps1 kaldırıldı; program index.html ile açılır, medya js/gomulu/ içinde gömülü.
 - Video jenerikle başlar (assets/z.mp4 Zazaki, assets/k.mp4 Kurmancî, kendi sesiyle); kanvaslarla birlikte assets/m.mp3 çalar, sonda 1,5 sn kısılır.
 - Sistemde tek yazı tipi: Arial.
 
@@ -34,6 +34,7 @@ Hava durumu kartlarını ayrı kanvaslarda hazırlayıp fade geçişli 1920x1080
 - [x] Ek: Panellerde akordion bölümler (v1.12.0, 2026-12-28)
 - [x] Ek: Tek panel, sürükle bırak sıralama, kart üstü düğmeler (v1.13.0, 2026-12-28)
 - [x] Ek: KZ / K / Z indirme düğmeleri (v1.14.0, 2026-12-28)
+- [x] Ek: Gömülü medya ayrı dosyalara bölündü (v1.15.0, 2026-12-28)
 - [ ] Aşama 8: Diğer ayrıntılar (kullanıcı yazacak)
 
 ## Sonraki aşama
@@ -44,6 +45,7 @@ Kullanıcı detayları yazacak. Temiz arka plan fotoğrafı ile deneme yapılmal
 - Kanvas başına farklı yerleşim / şablon yok (en fazla 6 şehir).
 
 ## Değişiklik günlüğü
+- 2026-12-28, v1.15.0: js/klasor.js ve js/medya.js yerine js/gomulu/ içinde her varlık için ayrı dosya.
 - 2026-12-28, v1.14.0: Üç indirme düğmesi: KZ (iki dil), K (Kurmancî), Z (Zazaki).
 - 2026-12-28, v1.13.0: Sağ panel sola birleşti; kanvaslar sürükle bırak ve ok düğmeleriyle sıralanır; kopyala/sil kart üstünde; kartlar alt satıra geçer; ekleme düğmeleri kartların sonunda.
 - 2026-12-28, v1.12.0: Sol ve sağ paneldeki bölümler akordion; her panelde aynı anda tek bölüm açık.
