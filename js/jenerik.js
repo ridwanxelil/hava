@@ -27,7 +27,7 @@ const Media = {
     }
   },
 
-  /* js/medya.js (gömülü medya): çift tıklamayla açınca da ses ve video okunabilsin */
+  /* js/gomulu/medya-*.js (gömülü medya): çift tıklamayla açınca da ses ve video okunabilsin */
   async loadPrepared() {
     const files = [];
     for (const { name, type, data } of window.MEDYA || []) {
