@@ -1,0 +1,12 @@
+Hava durumu ikonları. Dosya adı hava durumunu belirler:
+
+gunesli         az-bulutlu      parcali-bulutlu
+bulutlu         sisli           yagmurlu
+saganak         gok-gurultulu   karli
+karla-karisik   ruzgarli
+
+Uzantı: .webp veya .png (hareketli ya da sabit), .webm veya .mp4 (video).
+Aynı durum için hem video hem resim varsa video kullanılır.
+En fazla ilk 10 saniye (videoda 6 saniye) döngü olarak oynar.
+Yeni dosyaları programda kullanmak için "Proje klasörünü seç" düğmesine basın (her açılışta yeniden).
+Büyük dosyalar (onlarca MB) programın açılışını çok yavaşlatır; önce küçültün.
