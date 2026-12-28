@@ -1,0 +1,17 @@
+Arka planları buraya koyun (jpg, png, webp; 1920x1080). Ada göre sırayla kanvaslara atanır:
+
+01-marmara.jpg
+02-ic-anadolu.jpg
+03-dogu-1.jpg
+04-dogu-2.jpg
+05-guneydogu-1.jpg
+06-guneydogu-2.jpg
+07-akdeniz.jpg
+08-ege.jpg
+09-karadeniz.jpg
+10-istanbul.jpg
+11-ankara.jpg
+12-diyarbakir.jpg
+13-ortadogu.jpg
+
+Yeni dosyaları programda kullanmak için "Proje klasörünü seç" düğmesine basın (her açılışta yeniden).
