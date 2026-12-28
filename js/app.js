@@ -25,7 +25,7 @@ const singleScene = (city = 'Diyarbakır') => ({
 const listOf = s => s.template === 'single' ? s.days : s.rows;
 
 const defaultProject = () => ({
-  language: 'kurmanci', languageVersion: 1, fade: 0.8, fps: 30, animIn: 'center', animOut: 'center', animVersion: 1, bgEffect: 'zoomIn', startDay: 1, startDayVersion: 1, autoFetch: true,
+  language: 'kurmanci', languageVersion: 1, fade: 0.8, fps: 30, animIn: 'center', animOut: 'center', animVersion: 1, textsVersion: 1, bgEffect: 'zoomIn', startDay: 1, startDayVersion: 1, autoFetch: true,
   orderVersion: ORDER_VERSION,
   scenes: SCENE_ORDER.map(name => {
     const region = REGIONS.find(r => r.name === name);
@@ -48,6 +48,8 @@ function upgrade(p) {
   if (!p.languageVersion) Object.assign(p, { language: 'kurmanci', languageVersion: 1 });
   /* v1.8.1: varsayılan ilk gün "Yarın"; eski kayıtlar bir kez taşınır */
   if (!p.startDayVersion) Object.assign(p, { startDay: 1, startDayVersion: 1 });
+  /* v1.9.1: yeni bölge adları varsayılan; eski kayıttaki bölge metinleri bir kez silinir */
+  if (!p.textsVersion) { delete p.texts?.regions; p.textsVersion = 1; }
   if (p.orderVersion === ORDER_VERSION) return p;
   p.scenes.forEach(s => { if (s.region === 'Yurt Dışı') s.region = 'Ortadoğu'; });
   delete p.texts?.regions?.['Yurt Dışı'];
@@ -113,28 +115,104 @@ function thumbnail(canvas, s) {
 
 const cardLabel = (s, i) => `${i + 1}. ${localize(s, project.language).title}, ${s.duration} sn`;
 
+const addTile = $('addTile');
+let dragFrom = null;
+
+/* Kanvası listede from sırasından to sırasına taşır ve seçer */
+function moveScene(from, to) {
+  if (to < 0 || to >= project.scenes.length || to === from) return;
+  const [moved] = project.scenes.splice(from, 1);
+  project.scenes.splice(to, 0, moved);
+  select(to);
+}
+
+function copyScene(i) {
+  project.scenes.splice(i + 1, 0, structuredClone(project.scenes[i]));
+  select(i + 1);
+}
+
+function deleteScene(i) {
+  if (project.scenes.length === 1 || !confirm(`${i + 1}. kanvas silinsin mi?`)) return;
+  project.scenes.splice(i, 1);
+  select(Math.min(i, project.scenes.length - 1));
+}
+
+function cardButton(className, icon, title, action, disabled = false) {
+  const button = element('button', { className, textContent: icon, title, disabled });
+  button.setAttribute('aria-label', title);
+  button.onclick = e => { e.stopPropagation(); action(); };
+  return button;
+}
+
+/* Sürükle bırak: kartın sol yarısı önüne, sağ yarısı arkasına bırakır */
+const dropsAfter = (e, card) => {
+  const box = card.getBoundingClientRect();
+  return e.clientX > box.left + box.width / 2;
+};
+const clearMarks = () => [...$('cards').children].forEach(c => c.classList.remove('before', 'after'));
+
+function makeDraggable(card, i) {
+  card.draggable = true;
+  card.ondragstart = e => {
+    dragFrom = i;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(i));
+  };
+  card.ondragend = () => { dragFrom = null; clearMarks(); };
+  card.ondragover = e => {
+    if (dragFrom === null) return;
+    e.preventDefault();
+    clearMarks();
+    card.classList.add(dropsAfter(e, card) ? 'after' : 'before');
+  };
+  card.ondrop = e => {
+    if (dragFrom === null) return;
+    e.preventDefault();
+    const target = i + (dropsAfter(e, card) ? 1 : 0);
+    const from = dragFrom;
+    dragFrom = null;
+    clearMarks();
+    moveScene(from, target > from ? target - 1 : target);
+  };
+}
+
 function renderCards() {
-  $('cards').replaceChildren(...project.scenes.map((s, i) => {
-    const card = document.createElement('button');
-    card.className = 'card' + (i === selected ? ' active' : '') + (s.enabled ? '' : ' off');
-    const canvas = document.createElement('canvas');
-    canvas.width = 320;
-    canvas.height = 180;
-    const label = document.createElement('span');
-    label.textContent = cardLabel(s, i);
+  const cards = project.scenes.map((s, i) => {
+    const card = element('div', {
+      className: 'card' + (i === selected ? ' active' : '') + (s.enabled ? '' : ' off'),
+      tabIndex: 0
+    });
+    const canvas = element('canvas', { width: 320, height: 180 });
+    const label = element('span', { textContent: cardLabel(s, i) });
     card.append(canvas, label);
+    if (i === selected) {
+      const tools = element('div', { className: 'tools' });
+      tools.append(
+        cardButton('', '⧉', 'Kopyala', () => copyScene(i)),
+        cardButton('', '🗑', 'Sil', () => deleteScene(i), project.scenes.length === 1));
+      card.append(tools,
+        cardButton('arrow left', '◀', 'Öne al', () => moveScene(i, i - 1), i === 0),
+        cardButton('arrow right', '▶', 'Arkaya al', () => moveScene(i, i + 1), i === project.scenes.length - 1));
+    }
     card.onclick = () => select(i);
+    card.onkeydown = e => {
+      if (e.target !== card || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      select(i);
+    };
+    makeDraggable(card, i);
     thumbnail(canvas, s);
     return card;
-  }));
+  });
+  $('cards').replaceChildren(...cards, addTile);
 }
 
 /* Yazarken yalnızca seçili kartı ve sahneyi yeniler */
 function changed() {
   const card = $('cards').children[selected];
   if (card) {
-    thumbnail(card.firstChild, scene());
-    card.lastChild.textContent = cardLabel(scene(), selected);
+    thumbnail(card.querySelector('canvas'), scene());
+    card.querySelector('span').textContent = cardLabel(scene(), selected);
     card.classList.toggle('off', !scene().enabled);
   }
   time = Math.min(time, Timeline.total(project));
@@ -221,7 +299,7 @@ function renderPanel() {
 function renderAssetInfo() {
   const images = Assets.backgrounds.size - 1;
   let info = `${images} arka plan, ${Assets.icons.size} ikon yüklü.`;
-  if (!images) info = 'Fotoğraflarınız yüklenmedi. Programı BASLAT.bat ile açın veya "Proje klasörünü seç" düğmesine basın.';
+  if (!images) info = 'Fotoğraflarınız yüklenmedi. "Proje klasörünü seç" düğmesine basın.';
   if (Assets.errors?.length) info += ' Sorunlu: ' + Assets.errors.join(', ');
   $('status').textContent = images ? '' : info;
   $('assetInfo').textContent = info;
@@ -353,7 +431,8 @@ $('folderInput').onchange = async e => {
 let forecast = null;
 
 async function updateWeather() {
-  $('fetchWeather').disabled = $('render').disabled = true;
+  $('fetchWeather').disabled = true;
+  lockRender(true);
   $('weatherInfo').textContent = 'Veriler alınıyor…';
   try {
     forecast = await Weather.fetchAll();
@@ -363,7 +442,8 @@ async function updateWeather() {
   } catch (error) {
     $('weatherInfo').textContent = 'Veri alınamadı, ekrandaki dereceler güncel değil: ' + error.message;
   }
-  $('fetchWeather').disabled = $('render').disabled = false;
+  $('fetchWeather').disabled = false;
+  lockRender(false);
 }
 
 $('fetchWeather').onclick = updateWeather;
@@ -378,22 +458,6 @@ $('startDay').onchange = e => {
 /* ---------- Kanvas kartları ---------- */
 $('addSingle').onclick = () => { project.scenes.push(singleScene()); select(project.scenes.length - 1); };
 $('addScene').onclick = () => { project.scenes.push(regionScene({ name: 'YENİ BÖLGE', cities: [['ŞEHİR']] })); select(project.scenes.length - 1); };
-$('copyScene').onclick = () => { project.scenes.splice(selected + 1, 0, structuredClone(scene())); select(selected + 1); };
-$('deleteScene').onclick = () => {
-  if (project.scenes.length === 1 || !confirm(`${selected + 1}. kanvas silinsin mi?`)) return;
-  project.scenes.splice(selected, 1);
-  select(Math.min(selected, project.scenes.length - 1));
-};
-function move(step) {
-  const to = selected + step;
-  if (to < 0 || to >= project.scenes.length) return;
-  const [s] = project.scenes.splice(selected, 1);
-  project.scenes.splice(to, 0, s);
-  select(to);
-}
-$('moveLeft').onclick = () => move(-1);
-$('moveRight').onclick = () => move(1);
-
 /* ---------- Excel metinleri ---------- */
 $('exportTexts').onclick = async () => {
   try {
@@ -427,20 +491,24 @@ $('jsonInput').onchange = async e => {
 };
 
 /* ---------- Render ---------- */
-$('render').onclick = async () => {
+const renderButtons = [...document.querySelectorAll('button.render')];
+function lockRender(value) { renderButtons.forEach(b => b.disabled = value); }
+
+async function renderVideos(keys) {
   if (busy) return;
   if (!forecast && !confirm('Hava verisi bu oturumda güncellenmedi. Yine de video oluşturulsun mu?')) return;
   stop();
   busy = true;
-  const locked = [$('panel'), $('cardBar'), $('cards')];
+  const locked = [$('panel'), $('cards')];
   locked.forEach(el => el.inert = true);
-  $('render').disabled = $('restart').disabled = $('play').disabled = $('seek').disabled = $('language').disabled = true;
+  lockRender(true);
+  $('restart').disabled = $('play').disabled = $('seek').disabled = $('language').disabled = true;
   $('cancel').hidden = $('progress').hidden = false;
   $('status').textContent = 'Video hazırlanıyor, sekmeyi açık ve önde tutun…';
   const done = [];
   Renderer.cancelled = false;
   try {
-    const languages = Object.entries(LANGS);
+    const languages = keys.map(key => [key, LANGS[key]]);
     for (const [n, [language, { label }]] of languages.entries()) {
       const result = await Renderer.render({ ...project, language }, p => {
         $('progress').value = (n + p) / languages.length;
@@ -457,9 +525,11 @@ $('render').onclick = async () => {
   }
   busy = false;
   locked.forEach(el => el.inert = false);
-  $('render').disabled = $('restart').disabled = $('play').disabled = $('seek').disabled = $('language').disabled = false;
+  lockRender(false);
+  $('restart').disabled = $('play').disabled = $('seek').disabled = $('language').disabled = false;
   $('cancel').hidden = $('progress').hidden = true;
-};
+}
+renderButtons.forEach(b => b.onclick = () => renderVideos(b.dataset.langs.split(',')));
 $('cancel').onclick = () => { Renderer.cancelled = true; };
 
 /* ---------- Başlangıç ---------- */
@@ -473,3 +543,9 @@ $('cancel').onclick = () => { Renderer.cancelled = true; };
   if (Media.missing().length) $('status').textContent = 'Eksik medya (assets klasörü): ' + Media.missing().join(', ');
   if (project.autoFetch !== false) await updateWeather();
 })();
+
+/* Akordion: aynı panelde bir bölüm açılınca diğerleri kapanır */
+document.querySelectorAll('details.acc').forEach(item => item.addEventListener('toggle', () => {
+  if (!item.open) return;
+  item.parentElement.querySelectorAll('details.acc').forEach(other => { if (other !== item) other.open = false; });
+}));

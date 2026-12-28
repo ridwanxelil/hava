@@ -1,13 +1,25 @@
-/* Video metinlerini (şehir adları hariç) Excel'e aktarır ve geri alır */
+/* Video metinlerini Excel'e aktarır ve geri alır */
 'use strict';
 
 const TextSheet = {
-  SHEETS: { regions: 'Bölge Başlıkları', days: 'Günler' },
+  SHEETS: { regions: 'Bölge Başlıkları', days: 'Günler', cities: 'Şehirler' },
   TURKISH_DAYS: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
 
   regionKeys(project) {
     const used = project.scenes.map(s => s.region).filter(Boolean);
     return [...new Set([...Object.keys(REGION_NAMES), ...used])];
+  },
+
+  /* Listedeki tüm şehirler ve panelden elle eklenenler */
+  cityKeys(project) {
+    const listed = [...METRO_CITIES, ...REGIONS.flatMap(r => r.cities)].map(c => c[0]);
+    const used = project.scenes.flatMap(s => [s.city, ...s.rows.map(r => r.name)]);
+    const names = new Map();
+    [...listed, ...used].forEach(name => {
+      const key = String(name || '').trim().toLocaleUpperCase('tr');
+      if (key && key !== '—' && !names.has(key)) names.set(key, String(name).trim());
+    });
+    return [...names.values()];
   },
 
   async export(project) {
@@ -23,6 +35,8 @@ const TextSheet = {
       .map(key => [key, regionName(key, 'zazaki'), regionName(key, 'kurmanci')]));
     sheet(this.SHEETS.days, this.TURKISH_DAYS
       .map((day, i) => [day, dayNames('zazaki')[i], dayNames('kurmanci')[i]]));
+    sheet(this.SHEETS.cities, this.cityKeys(project)
+      .map(name => [name, cityName(name, 'zazaki'), cityName(name, 'kurmanci')]));
     return new Blob([await book.xlsx.writeBuffer()],
       { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   },
@@ -33,11 +47,13 @@ const TextSheet = {
     await book.xlsx.load(await file.arrayBuffer());
     const regions = book.getWorksheet(this.SHEETS.regions);
     const days = book.getWorksheet(this.SHEETS.days);
-    if (!regions && !days) throw new Error('"Bölge Başlıkları" veya "Günler" sayfası bulunamadı.');
+    const cities = book.getWorksheet(this.SHEETS.cities);
+    if (!regions && !days && !cities) throw new Error('"Bölge Başlıkları", "Günler" veya "Şehirler" sayfası bulunamadı.');
 
     const texts = structuredClone(project.texts || {});
     texts.regions ||= {};
     texts.days ||= {};
+    texts.cities ||= {};
     let changedCount = 0;
 
     const read = (ws, keys, current, store) => ws?.eachRow((row, number) => {
@@ -60,6 +76,10 @@ const TextSheet = {
     read(days, this.TURKISH_DAYS,
       (key, i, language) => dayNames(language)[i],
       (key, i, language, value) => { (texts.days[language] ||= [...dayNames(language)])[i] = value; });
+
+    read(cities, this.cityKeys(project),
+      (name, i, language) => cityName(name, language),
+      (name, i, language, value) => { (texts.cities[name.toLocaleUpperCase('tr')] ||= {})[language] = value; });
 
     project.texts = texts;
     return changedCount;

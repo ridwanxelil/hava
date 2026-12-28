@@ -2,11 +2,11 @@
 <!--
 RX-PROGRESS v1
 Proje: Hava Durumu Stüdyosu
-Klasor: hava-studyo | Tur: Tarayıcıda çalışan HTML/CSS/JS programı (Chrome veya Edge) | Surum: 1.9.0
-Tamamlanan: Aşama 1: Kontrol paneli, 10 kanvas, süre ve fade, arka plan, ikon videoları, 1080p MP4 (v1.0.0, 2026-12-25); Aşama 2: Tek şehir (günlük tahmin) şablonu (v1.1.0, 2026-12-25); Aşama 3: 13 kanvas (3 şehir + 10 bölge) ve Open-Meteo otomatik veri (v1.2.0, 2026-12-25); Aşama 4: Zazaki ve Kurmancî, tek komutla iki video (v1.3.0, 2026-12-25); Aşama 5: Metinleri Excel dışa/içe aktarma, dil seçimi önizleme altında (v1.4.0, 2026-12-25); Aşama 6: Kullanıcının verdiği kanvas sırası, "Yurt Dışı" yerine "Ortadoğu" (v1.5.0, 2026-12-25); Aşama 7: Fotoğrafların Windows'ta çift tıklamayla yüklenmesi (v1.6.0, 2026-12-25); Düzeltme: Fotoğraflar programa gömülü, her kanvas kendi görselini gösteriyor (v1.6.1, 2026-12-25); Ek: Kullanıcının 11 hareketli WebP ikonu eklendi ve hava durumlarıyla eşleştirildi (v1.7.0, 2026-12-25)
-Siradaki: Aşama 8: Kullanıcının düzelttiği metinleri js/diller.js varsayılanlarına işlemek ve diğer ayrıntılar
+Klasor: hava-studyo | Tur: Tarayıcıda çalışan HTML/CSS/JS programı (Chrome veya Edge) | Surum: 1.14.0
+Tamamlanan: Aşama 1: Kontrol paneli, 10 kanvas, süre ve fade, arka plan, ikon videoları, 1080p MP4 (v1.0.0, 2026-12-25); Aşama 2: Tek şehir (günlük tahmin) şablonu (v1.1.0, 2026-12-25); Aşama 3: 13 kanvas (3 şehir + 10 bölge) ve Open-Meteo otomatik veri (v1.2.0, 2026-12-25); Aşama 4: Zazaki ve Kurmancî, tek komutla iki video (v1.3.0, 2026-12-25); Aşama 5: Metinleri Excel dışa/içe aktarma, dil seçimi önizleme altında (v1.4.0, 2026-12-25); Aşama 6: Kullanıcının verdiği kanvas sırası, "Yurt Dışı" yerine "Ortadoğu" (v1.5.0, 2026-12-25); Aşama 7: Fotoğrafların Windows'ta çift tıklamayla yüklenmesi (v1.6.0, 2026-12-25); Düzeltme: Fotoğraflar programa gömülü, her kanvas kendi görselini gösteriyor (v1.6.1, 2026-12-25); Ek: Kullanıcının 11 hareketli WebP ikonu eklendi ve hava durumlarıyla eşleştirildi (v1.7.0, 2026-12-25); Ek: Excel'deki bölge ve şehir adları varsayılan yapıldı (v1.9.1, 2026-12-28); Ek: Excel'de iki dilli Şehirler sayfası (v1.10.0, 2026-12-28); Ek: Kanvas ayarları sağ panele taşındı (v1.11.0, 2026-12-28); Ek: Panellerde akordion bölümler (v1.12.0, 2026-12-28); Ek: Tek panel, sürükle bırak sıralama, kart üstü düğmeler (v1.13.0, 2026-12-28); Ek: KZ / K / Z indirme düğmeleri (v1.14.0, 2026-12-28)
+Siradaki: Aşama 8: Diğer ayrıntılar (kullanıcı yazacak)
 Kalan: yok
-Kararlar: Kanvas süresi giriş ve çıkış animasyonunu kapsar (varsayılan 9 sn). Fade 0,8 sn, süreye eklenmez.; images/ dosyaları ada göre sırayla kanvaslara atanır. icons/ dosya adı hava durumunu belirler.; index.html doğrudan açılınca klasör okunamaz; fotoğraflar js/klasor.js üzerinden gelir.; v1.6.1: Kullanıcının 13 fotoğrafı images/ ve js/klasor.js içinde hazır gelir. Fotoğraf değiştirilirse BASLAT.bat çal
+Kararlar: Kanvas süresi giriş ve çıkış animasyonunu kapsar (varsayılan 9 sn). Fade 0,8 sn, süreye eklenmez.; images/ dosyaları ada göre sırayla kanvaslara atanır. icons/ dosya adı hava durumunu belirler.; index.html doğrudan açılınca klasör okunamaz; fotoğraflar js/klasor.js üzerinden gelir.; v1.6.1: Kullanıcının 13 fotoğrafı images/ ve js/klasor.js içinde hazır gelir. Başka fotoğraf için "Proje klasörünü s
 Devam: ZIP veya bu dosyayi yukle ve "devam et" yaz. Ayrinti: PROJE-DURUMU.md
 /RX-PROGRESS
 -->
@@ -20,10 +20,11 @@ Devam: ZIP veya bu dosyayi yukle ve "devam et" yaz. Ayrinti: PROJE-DURUMU.md
 <body>
 
 <aside id="panel">
-  <h1>Hava Durumu Stüdyosu</h1>
+  <h1>Hava Durumu Stüdyosu <small>v1.14.0</small></h1>
 
-  <section>
-    <h2>Hava verisi (Open-Meteo)</h2>
+  <details class="acc" name="sol">
+    <summary><h2>Hava verisi (Open-Meteo)</h2></summary>
+    <div class="body">
     <label>Başlangıç günü <select id="startDay">
       <option value="1">Yarın</option>
       <option value="0">Bugün</option>
@@ -31,17 +32,21 @@ Devam: ZIP veya bu dosyayi yukle ve "devam et" yaz. Ayrinti: PROJE-DURUMU.md
     <label class="check"><input id="autoFetch" type="checkbox"> Açılışta otomatik güncelle</label>
     <button id="fetchWeather" class="wide">Verileri şimdi güncelle</button>
     <p id="weatherInfo" class="hint" role="status"></p>
-  </section>
+    </div>
+  </details>
 
-  <section>
-    <h2>Dosyalar</h2>
+  <details class="acc" name="sol">
+    <summary><h2>Dosyalar</h2></summary>
+    <div class="body">
     <button id="pickFolder" class="wide">Proje klasörünü seç</button>
     <input id="folderInput" type="file" webkitdirectory hidden>
     <p id="assetInfo" class="hint"></p>
-  </section>
+    </div>
+  </details>
 
-  <section>
-    <h2>Seçili kanvas</h2>
+  <details class="acc" name="sol" open>
+    <summary><h2>Seçili kanvas</h2></summary>
+    <div class="body">
     <label>Şablon <select id="template">
       <option value="multi">Çok şehirli (2 gün)</option>
       <option value="single">Tek şehir (günlük tahmin)</option>
@@ -56,43 +61,52 @@ Devam: ZIP veya bu dosyayi yukle ve "devam et" yaz. Ayrinti: PROJE-DURUMU.md
     </div>
     <label class="single-only">Şehir (Türkçe adı) <input id="city"></label>
     <label class="check"><input id="enabled" type="checkbox"> Videoya dahil et</label>
-  </section>
+    </div>
+  </details>
 
-  <section>
-    <h2 id="rowsHeading">Şehirler</h2>
+  <details class="acc" name="sol">
+    <summary><h2 id="rowsHeading">Şehirler</h2></summary>
+    <div class="body">
     <div id="rows"></div>
     <button id="addRow">+ Şehir ekle</button>
-  </section>
+    </div>
+  </details>
 
-  <section>
-    <h2>Genel ayarlar</h2>
+  <details class="acc" name="sol">
+    <summary><h2>Tüm kanvaslar</h2></summary>
+    <div class="body">
     <label>Fade geçiş süresi (sn) <input id="fade" type="number" min="0" max="3" step="0.1"></label>
     <label>Kare hızı <select id="fps"><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
     <label>Katman girişi <select id="animIn"><option value="center">Ortadan açılsın</option><option value="slide">Yandan kayarak</option><option value="rise">Aşağıdan yukarı</option><option value="zoom">Büyüyüp küçülerek</option><option value="fade">Yumuşak belirme</option><option value="none">Animasyon yok</option></select></label>
     <label>Katman çıkışı <select id="animOut"><option value="center">Ortaya kapansın</option><option value="slide">Yandan kayarak</option><option value="rise">Aşağıdan yukarı</option><option value="zoom">Büyüyüp küçülerek</option><option value="fade">Yumuşak belirme</option><option value="none">Animasyon yok</option></select></label>
     <label>Arka plan hareketi <select id="bgEffect"><option value="zoomIn">Hafif yakınlaşma</option><option value="zoomOut">Hafif uzaklaşma</option><option value="panLeft">Sola kayma</option><option value="panRight">Sağa kayma</option><option value="mix">Karışık (her kanvasta farklı)</option><option value="none">Hareketsiz</option></select></label>
     <button id="applyDuration">Bu süreyi tüm kanvaslara uygula</button>
-  </section>
+    </div>
+  </details>
 
-  <section>
-    <h2>Metinler (Excel)</h2>
+  <details class="acc" name="sol">
+    <summary><h2>Metinler (Excel)</h2></summary>
+    <div class="body">
     <div class="two">
       <button id="exportTexts">Dışa aktar</button>
       <button id="importTexts">İçe aktar</button>
     </div>
     <input id="textsInput" type="file" accept=".xlsx" hidden>
-    <p id="textsInfo" class="hint" role="status">Bölge başlıkları ve gün adları, iki dilde.</p>
-  </section>
+    <p id="textsInfo" class="hint" role="status">Bölge başlıkları, gün ve şehir adları, iki dilde.</p>
+    </div>
+  </details>
 
-  <section>
-    <h2>Kayıt</h2>
+  <details class="acc" name="sol">
+    <summary><h2>Kayıt</h2></summary>
+    <div class="body">
     <div class="two">
       <button id="saveJson">Projeyi kaydet</button>
       <button id="loadJson">Proje aç</button>
     </div>
     <input id="jsonInput" type="file" accept=".json" hidden>
     <p id="saveInfo" class="hint">Değişiklikler bu tarayıcıda otomatik saklanır.</p>
-  </section>
+    </div>
+  </details>
 </aside>
 
 <main>
@@ -107,27 +121,27 @@ Devam: ZIP veya bu dosyayi yukle ve "devam et" yaz. Ayrinti: PROJE-DURUMU.md
     </select>
     <input id="seek" type="range" min="0" max="1" step="0.001" value="0">
     <span id="time">0:00 / 0:00</span>
-    <button id="render" class="primary">İki dilde MP4 oluştur</button>
+    <button id="render" class="primary render" data-langs="kurmanci,zazaki" title="İki videoyu da oluştur ve indir">KZ indir</button>
+    <button class="primary render" data-langs="kurmanci" title="Kurmancî videoyu oluştur ve indir">K indir</button>
+    <button class="primary render" data-langs="zazaki" title="Zazaki videoyu oluştur ve indir">Z indir</button>
     <button id="cancel" hidden>İptal</button>
   </div>
   <progress id="progress" max="1" value="0" hidden></progress>
   <p id="status" role="status"></p>
 
-  <div id="cardBar">
-    <button id="addScene">+ Çok şehirli</button>
-    <button id="addSingle">+ Tek şehir</button>
-    <button id="copyScene">Kopyala</button>
-    <button id="moveLeft">◀ Öne al</button>
-    <button id="moveRight">Arkaya al ▶</button>
-    <button id="deleteScene">Sil</button>
+  <div id="cards">
+    <div id="addTile">
+      <button id="addScene">+ Çok şehirli</button>
+      <button id="addSingle">+ Tek şehir</button>
+    </div>
   </div>
-  <div id="cards"></div>
 </main>
+
 
 <script src="vendor/mp4-muxer.js"></script>
 <script src="vendor/exceljs.min.js"></script>
 <script src="js/varsayilan-arkaplan.js"></script>
-<!-- BASLAT.bat tarafından her açılışta yeniden üretilir -->
+<!-- Gömülü fotoğraf, ikon, jenerik ve müzik -->
 <script src="js/klasor.js"></script>
 <script src="js/medya.js"></script>
 <script src="js/sehirler.js"></script>

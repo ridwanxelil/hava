@@ -3,7 +3,7 @@
 - **Proje:** Hava Durumu Stüdyosu
 - **Klasör (slug):** hava-studyo
 - **Tür:** Tarayıcıda çalışan HTML/CSS/JS programı (Chrome veya Edge)
-- **Güncel sürüm:** 1.9.0
+- **Güncel sürüm:** 1.14.0
 - **Ana dosya:** index.html
 
 ## Amaç
@@ -13,11 +13,10 @@ Hava durumu kartlarını ayrı kanvaslarda hazırlayıp fade geçişli 1920x1080
 - Kanvas süresi giriş ve çıkış animasyonunu kapsar (varsayılan 9 sn). Fade 0,8 sn, süreye eklenmez.
 - images/ dosyaları ada göre sırayla kanvaslara atanır. icons/ dosya adı hava durumunu belirler.
 - index.html doğrudan açılınca klasör okunamaz; fotoğraflar js/klasor.js üzerinden gelir.
-- v1.6.1: Kullanıcının 13 fotoğrafı images/ ve js/klasor.js içinde hazır gelir. Fotoğraf değiştirilirse BASLAT.bat çalıştırılır.
-- Klasör, Python yerine BASLAT.bat + hazirla.ps1 ile okunur (js/klasor.js üretilir).
+- v1.6.1: Kullanıcının 13 fotoğrafı images/ ve js/klasor.js içinde hazır gelir. Başka fotoğraf için "Proje klasörünü seç" kullanılır.
+- v1.10.2: BASLAT.bat ve hazirla.ps1 kaldırıldı; program index.html ile açılır, medya js/klasor.js ve js/medya.js içinde gömülü.
 - Video jenerikle başlar (assets/z.mp4 Zazaki, assets/k.mp4 Kurmancî, kendi sesiyle); kanvaslarla birlikte assets/m.mp3 çalar, sonda 1,5 sn kısılır.
 - Sistemde tek yazı tipi: Arial.
-- assets/ dosyaları değişirse BASLAT.bat çalıştırılır (js/medya.js).
 
 ## Aşamalar
 - [x] Aşama 1: Kontrol paneli, 10 kanvas, süre ve fade, arka plan, ikon videoları, 1080p MP4 (v1.0.0, 2026-12-25)
@@ -29,7 +28,13 @@ Hava durumu kartlarını ayrı kanvaslarda hazırlayıp fade geçişli 1920x1080
 - [x] Aşama 7: Fotoğrafların Windows'ta çift tıklamayla yüklenmesi (v1.6.0, 2026-12-25)
 - [x] Düzeltme: Fotoğraflar programa gömülü, her kanvas kendi görselini gösteriyor (v1.6.1, 2026-12-25)
 - [x] Ek: Kullanıcının 11 hareketli WebP ikonu eklendi ve hava durumlarıyla eşleştirildi (v1.7.0, 2026-12-25)
-- [ ] Aşama 8: Kullanıcının düzelttiği metinleri js/diller.js varsayılanlarına işlemek ve diğer ayrıntılar
+- [x] Ek: Excel'deki bölge ve şehir adları varsayılan yapıldı (v1.9.1, 2026-12-28)
+- [x] Ek: Excel'de iki dilli Şehirler sayfası (v1.10.0, 2026-12-28)
+- [x] Ek: Kanvas ayarları sağ panele taşındı (v1.11.0, 2026-12-28)
+- [x] Ek: Panellerde akordion bölümler (v1.12.0, 2026-12-28)
+- [x] Ek: Tek panel, sürükle bırak sıralama, kart üstü düğmeler (v1.13.0, 2026-12-28)
+- [x] Ek: KZ / K / Z indirme düğmeleri (v1.14.0, 2026-12-28)
+- [ ] Aşama 8: Diğer ayrıntılar (kullanıcı yazacak)
 
 ## Sonraki aşama
 Kullanıcı detayları yazacak. Temiz arka plan fotoğrafı ile deneme yapılmalı.
@@ -39,6 +44,14 @@ Kullanıcı detayları yazacak. Temiz arka plan fotoğrafı ile deneme yapılmal
 - Kanvas başına farklı yerleşim / şablon yok (en fazla 6 şehir).
 
 ## Değişiklik günlüğü
+- 2026-12-28, v1.14.0: Üç indirme düğmesi: KZ (iki dil), K (Kurmancî), Z (Zazaki).
+- 2026-12-28, v1.13.0: Sağ panel sola birleşti; kanvaslar sürükle bırak ve ok düğmeleriyle sıralanır; kopyala/sil kart üstünde; kartlar alt satıra geçer; ekleme düğmeleri kartların sonunda.
+- 2026-12-28, v1.12.0: Sol ve sağ paneldeki bölümler akordion; her panelde aynı anda tek bölüm açık.
+- 2026-12-28, v1.11.0: Seçili kanvas, şehirler ve tüm kanvas ayarları sağ panelde; sol panelde veri, dosya, Excel ve kayıt.
+- 2026-12-28, v1.10.2: BASLAT.bat ve hazirla.ps1 çıkarıldı.
+- 2026-12-28, v1.10.1: Kullanılmayan 6 büyük ikon (ayrı yedek ZIP'e, düzgün adlarla) ve css/fonts.css projeden çıkarıldı. images/, icons/, assets/ pakette.
+- 2026-12-28, v1.10.0: Excel dışa/içe aktarmaya Şehirler sayfası (Türkçe, Zazaki, Kurmancî). Bilinen sorun: images/, icons/, assets/ yokken BASLAT.bat gömülü medyayı boşaltır; düzeltilmedi.
+- 2026-12-28, v1.9.1: hava-metinleri.xlsx içindeki bölge adları (js/diller.js) ve Ortadoğu şehir adları (CITY_NAMES) varsayılan oldu. Excel'deki Şehirler sayfasını programın içe aktarması okumaz.
 - 2026-12-25, v1.9.0: Arka plan hareketi (varsayılan hafif yakınlaşma); ayrı katman giriş/çıkış animasyonları (varsayılan ortadan açılma).
 - 2026-12-25, v1.8.2: Varsayılan dil Kurmancî.
 - 2026-12-25, v1.8.1: Varsayılan başlangıç günü "Yarın" (Bugün de seçilebilir).

@@ -26,7 +26,7 @@ const Assets = {
     else if (location.protocol.startsWith('http')) await this.loadFromServer();
   },
 
-  /* BASLAT.bat'ın hazırladığı js/klasor.js */
+  /* Programa gömülü fotoğraf ve ikonlar (js/klasor.js) */
   async loadPrepared() {
     const files = [];
     for (const { dir, name, type, data } of window.KLASOR) {
