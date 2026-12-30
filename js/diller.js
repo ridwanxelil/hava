@@ -20,7 +20,7 @@ const REGION_NAMES = {
 
 /* Pazar'dan Cumartesi'ye */
 const DAY_NAMES = {
-  zazaki:   ['Bazar', 'Dişeme', 'Sêşeme', 'Çarşeme', 'Panşeme', 'Yene', 'Şeme'],
+  zazaki:   ['Bazar', 'Dişeme', 'Sêşeme', 'Çarşeme', 'Paşeme', 'Yene', 'Şeme'],
   kurmanci: ['Yekşem', 'Duşem', 'Sêşem', 'Çarşem', 'Pêncşem', 'În', 'Şemî']
 };
 
