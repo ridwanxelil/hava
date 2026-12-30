@@ -7,7 +7,7 @@ const STORE_KEY = 'hava-studyo-v3';
 const emptyRow = name => ({ name, condition: 'bulutlu', high: 0, low: 0, next: 0 });
 const upper = name => Weather.cityKey(name);
 
-const baseScene = () => ({ duration: 9, enabled: true, background: 'auto' });
+const baseScene = () => ({ duration: 10, enabled: true, background: 'auto' });
 
 /* Bölge kanvası: şehirler bugün yüksek/düşük + yarın yüksek */
 const regionScene = region => ({
@@ -26,7 +26,7 @@ const listOf = s => s.template === 'single' ? s.days : s.rows;
 
 const defaultProject = () => ({
   language: 'kurmanci', languageVersion: 1, fade: 0.8, fps: 30, animIn: 'center', animOut: 'center', animVersion: 1, textsVersion: 1, bgEffect: 'zoomIn', startDay: 1, startDayVersion: 1, autoFetch: true,
-  orderVersion: ORDER_VERSION,
+  orderVersion: ORDER_VERSION, durationVersion: 1,
   scenes: SCENE_ORDER.map(name => {
     const region = REGIONS.find(r => r.name === name);
     return region ? regionScene(region) : singleScene(name);
@@ -42,6 +42,12 @@ const scene = () => project.scenes[selected];
 /* ---------- Kayıt ---------- */
 /* Eski kayıtları yeni yayın sırasına ve "Ortadoğu" adına bir kez taşır; diğer ayarlar korunur */
 function upgrade(p) {
+  /* v1.16.0: her kanvas 10 sn; Zazaki perşembe "Paşeme" */
+  if (!p.durationVersion) {
+    p.scenes.forEach(s => s.duration = 10);
+    if (p.texts?.days?.zazaki) p.texts.days.zazaki[4] = 'Paşeme';
+    p.durationVersion = 1;
+  }
   /* v1.9.0: ortadan açılma ve arka plan yakınlaştırma varsayılan */
   if (!p.animVersion) Object.assign(p, { animIn: 'center', animOut: 'center', bgEffect: 'zoomIn', animVersion: 1 });
   /* v1.8.2: varsayılan dil Kurmancî; eski kayıtlar bir kez taşınır */
@@ -358,7 +364,7 @@ $('seek').oninput = e => {
 
 /* ---------- Panel olayları ---------- */
 $('duration').onchange = e => {
-  scene().duration = Math.min(120, Math.max(1, Number(e.target.value) || 9));
+  scene().duration = Math.min(120, Math.max(1, Number(e.target.value) || 10));
   e.target.value = scene().duration;
   time = holdTime(scene());
   changed();
@@ -436,6 +442,7 @@ async function updateWeather() {
   $('weatherInfo').textContent = 'Veriler alınıyor…';
   try {
     forecast = await Weather.fetchAll();
+    meteo = null;
     Weather.apply(project, forecast, Number(project.startDay) || 0);
     $('weatherInfo').textContent = `${forecast.size} şehir güncellendi (${new Date().toLocaleTimeString('tr-TR')}).`;
     refresh();
@@ -450,9 +457,34 @@ $('fetchWeather').onclick = updateWeather;
 $('autoFetch').onchange = e => { project.autoFetch = e.target.checked; save(); };
 $('startDay').onchange = e => {
   project.startDay = Number(e.target.value);
+  if (meteo) return applyMeteo();
   if (forecast) Weather.apply(project, forecast, project.startDay);
   refresh();
   if (!forecast) updateWeather();
+};
+
+/* ---------- Meteoroloji dosyası ---------- */
+let meteo = null;
+
+function applyMeteo() {
+  const { updated, missing, date } = Meteo.apply(project, meteo, Number(project.startDay) || 0);
+  $('meteoInfo').textContent = `${updated} şehir güncellendi. İlk gün: ${date.split('-').reverse().join('.')}.`
+    + (missing.length ? ` Dosyada bulunamayan (değişmedi): ${missing.join(', ')}.` : '')
+    + (meteo.unknown.length ? ` Tanınmayan hava kodu (ikon değişmedi): ${meteo.unknown.join(', ')}.` : '');
+  refresh();
+}
+
+$('loadMeteo').onclick = () => $('meteoInput').click();
+$('meteoInput').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    meteo = await Meteo.read(file);
+    /* Açılıştaki otomatik çekme, yüklenen verinin üzerine yazmasın */
+    project.autoFetch = $('autoFetch').checked = false;
+    applyMeteo();
+  } catch (error) { $('meteoInfo').textContent = 'Dosya okunamadı: ' + error.message; }
+  e.target.value = '';
 };
 
 /* ---------- Kanvas kartları ---------- */
@@ -496,7 +528,7 @@ function lockRender(value) { renderButtons.forEach(b => b.disabled = value); }
 
 async function renderVideos(keys) {
   if (busy) return;
-  if (!forecast && !confirm('Hava verisi bu oturumda güncellenmedi. Yine de video oluşturulsun mu?')) return;
+  if (!forecast && !meteo && !confirm('Hava verisi bu oturumda güncellenmedi. Yine de video oluşturulsun mu?')) return;
   stop();
   busy = true;
   const locked = [$('panel'), $('cards')];
