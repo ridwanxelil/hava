@@ -466,11 +466,34 @@ $('startDay').onchange = e => {
 /* ---------- Meteoroloji dosyası ---------- */
 let meteo = null;
 
-function applyMeteo() {
+/* Dosyada olmayan şehirler aynı tarihler için Open-Meteo'dan tamamlanır */
+async function fillMissing(names, date) {
+  const offset = Math.round((new Date(date + 'T00:00') - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  if (offset < 0 || offset > 4) throw new Error('dosyanın tarihi internet tahminiyle eşleşmiyor');
+  forecast ||= await Weather.fetchAll();
+  const keys = names.map(name => Weather.cityKey(name)).filter(key => forecast.has(key));
+  Weather.apply(project, new Map(keys.map(key => [key, forecast.get(key)])), offset);
+  return names.filter(name => !keys.includes(Weather.cityKey(name)));
+}
+
+async function applyMeteo() {
   const { updated, missing, date } = Meteo.apply(project, meteo, Number(project.startDay) || 0);
-  $('meteoInfo').textContent = `${updated} şehir güncellendi. İlk gün: ${date.split('-').reverse().join('.')}.`
-    + (missing.length ? ` Dosyada bulunamayan (değişmedi): ${missing.join(', ')}.` : '')
+  let text = `${updated} şehir dosyadan güncellendi. İlk gün: ${date.split('-').reverse().join('.')}.`
     + (meteo.unknown.length ? ` Tanınmayan hava kodu (ikon değişmedi): ${meteo.unknown.join(', ')}.` : '');
+  if (missing.length) {
+    $('meteoInfo').textContent = text + ' Eksik şehirler internetten alınıyor…';
+    lockRender(true);
+    try {
+      const left = await fillMissing(missing, date);
+      const filled = missing.filter(name => !left.includes(name));
+      if (filled.length) text += ` Open-Meteo'dan alınan: ${filled.join(', ')}.`;
+      if (left.length) text += ` Bulunamayan (değişmedi): ${left.join(', ')}.`;
+    } catch (error) {
+      text += ` GÜNCELLENEMEDİ: ${missing.join(', ')} (${error.message}).`;
+    }
+    lockRender(false);
+  }
+  $('meteoInfo').textContent = text;
   refresh();
 }
 
@@ -482,7 +505,8 @@ $('meteoInput').onchange = async e => {
     meteo = await Meteo.read(file);
     /* Açılıştaki otomatik çekme, yüklenen verinin üzerine yazmasın */
     project.autoFetch = $('autoFetch').checked = false;
-    applyMeteo();
+    forecast = null;
+    await applyMeteo();
   } catch (error) { $('meteoInfo').textContent = 'Dosya okunamadı: ' + error.message; }
   e.target.value = '';
 };
