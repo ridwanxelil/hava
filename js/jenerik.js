@@ -18,7 +18,7 @@ const Media = {
       try {
         this.buffers[key] = await audio.decodeAudioData(await found.blob.arrayBuffer());
         this.urls[key] = URL.createObjectURL(found.blob);
-        if (key === 'music') { this.music.src = this.urls[key]; this.music.loop = true; continue; }
+        if (key === 'music') { this.music.src = this.urls[key]; continue; }
         const video = await this.open(key);
         video.onseeked = video.onloadeddata = () => this.onFrame();
         this.videos[key] = video;
@@ -51,6 +51,56 @@ const Media = {
     return Object.keys(this.FILES).filter(k => !this.buffers[k]).map(k => this.FILES[k]);
   },
 
+  /* Müziği baştan başlatmadan verilen süreye uydurur: gerekirse orta bölüm
+     yumuşak geçişle tekrarlanır, parça kendi kapanışıyla biter. */
+  fit(length) {
+    const src = this.buffers.music, rate = src.sampleRate;
+    const size = Math.ceil(length * rate);
+    if (this.fitted?.length === size) return this.fitted;
+    let end = src.length;                         // dosya sonundaki sessizliği at
+    const first = src.getChannelData(0);
+    while (end > 1 && Math.abs(first[end - 1]) < 0.01) end--;
+    const fade = 4 * rate, tail = 12 * rate, loopFrom = 20 * rate, loopTo = end - tail;
+    const out = new AudioBuffer({ numberOfChannels: src.numberOfChannels, length: size, sampleRate: rate });
+    for (let c = 0; c < src.numberOfChannels; c++) {
+      const from = src.getChannelData(c), to = out.getChannelData(c);
+      /* from[a..b] parçasını at konumuna, öncekiyle çapraz geçirerek yazar */
+      const put = (at, a, b, soft) => {
+        for (let i = 0; i < b - a && at + i < size; i++) {
+          const x = soft && i < soft ? i / soft * Math.PI / 2 : null;
+          to[at + i] = x === null ? from[a + i] : to[at + i] * Math.cos(x) + from[a + i] * Math.sin(x);
+        }
+      };
+      if (size <= tail + fade || loopTo <= loopFrom + 2 * fade) { put(0, 0, end, 0); continue; }
+      const join = size - tail;                   // kapanışın başladığı yer
+      put(0, 0, loopTo, 0);
+      for (let at = loopTo; at < join + fade; at += loopTo - loopFrom - fade) {
+        put(at - fade, loopFrom, loopTo, fade);
+      }
+      put(join, end - tail, end, fade);
+    }
+    return this.fitted = out;
+  },
+
+  /* Önizleme için WAV */
+  wav(buffer) {
+    const channels = buffer.numberOfChannels, bytes = buffer.length * channels * 2;
+    const view = new DataView(new ArrayBuffer(44 + bytes));
+    const text = (at, t) => [...t].forEach((ch, i) => view.setUint8(at + i, ch.charCodeAt(0)));
+    text(0, 'RIFF'); view.setUint32(4, 36 + bytes, true); text(8, 'WAVEfmt ');
+    [[16, 16, 4], [20, 1, 2], [22, channels, 2], [24, buffer.sampleRate, 4],
+      [28, buffer.sampleRate * channels * 2, 4], [32, channels * 2, 2], [34, 16, 2], [40, bytes, 4]]
+      .forEach(([at, v, n]) => n === 4 ? view.setUint32(at, v, true) : view.setUint16(at, v, true));
+    text(36, 'data');
+    for (let c = 0; c < channels; c++) {
+      const data = buffer.getChannelData(c);
+      for (let i = 0; i < data.length; i++) {
+        view.setInt16(44 + (i * channels + c) * 2, Math.max(-1, Math.min(1, data[i])) * 32767, true);
+      }
+    }
+    return new Blob([view], { type: 'audio/wav' });
+  },
+
   /* Önizleme: görüntü ve sesi zaman çubuğuna eşitler */
   sync(project, t, playing) {
     const intro = Timeline.intro(project);
@@ -67,8 +117,14 @@ const Media = {
     if (!this.buffers.music) return;
     const local = t - intro, total = Timeline.total(project);
     if (local < 0 || !playing) return this.music.pause();
+    const fitted = this.fit(total - intro);
+    if (this.playingFit !== fitted) {
+      URL.revokeObjectURL(this.fitUrl);
+      this.music.src = this.fitUrl = URL.createObjectURL(this.wav(fitted));
+      this.playingFit = fitted;
+    }
     this.music.volume = Math.min(1, Math.max(0, (total - t) / this.FADE_OUT));
-    follow(this.music, local % this.music.duration || 0, true);
+    follow(this.music, Math.min(local, total - intro - 0.05), true);
   },
 
   /* MP4 için ses: jenerik sesi, ardından müzik */
@@ -88,8 +144,7 @@ const Media = {
       gain.gain.setValueAtTime(1, from);
       gain.gain.linearRampToValueAtTime(0, total);
       gain.connect(context.destination);
-      const music = source(this.buffers.music, gain);
-      music.loop = true;
+      const music = source(this.fit(total - intro), gain);
       music.start(intro);
     }
     return context.startRendering();
